@@ -70,12 +70,34 @@ api.sub2api.com {
 	# =========================================================================
 	# 压缩配置
 	# =========================================================================
+	# 仅对 Pi 的 Responses SSE 启用流式压缩。通用规则不能使用 text/*。
+	@piResponses {
+		method POST
+		path /v1/responses
+		header User-Agent pi/*
+		not header Upgrade *
+	}
+	log_append @piResponses pi_responses true
+	encode @piResponses {
+		zstd
+		gzip 6
+		match {
+			status 200
+			header Content-Type text/event-stream
+			header Content-Type text/event-stream;*
+		}
+	}
 	encode {
 		zstd
 		gzip 6
 		minimum_length 256
 		match {
-			header Content-Type text/*
+			header Content-Type text/css*
+			header Content-Type text/html*
+			header Content-Type text/javascript*
+			header Content-Type text/plain*
+			header Content-Type text/xml*
+			header Content-Type text/csv*
 			header Content-Type application/json*
 			header Content-Type application/javascript*
 			header Content-Type application/xml*
